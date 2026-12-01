@@ -1,31 +1,48 @@
 # Sokoban Solver & Pathfinding Benchmark
 
-A procedural C++17 Sokoban solver comparing **BFS**, **Dijkstra**, and **A\***. Replay solutions or try a level in the offline HTML5 Canvas demo.
+![Interactive Visualizer](docs/demo_preview.png)
 
-![Benchmark Comparison](benchmarks/benchmark_comparison.png)
+**Push crates. Measure search. Replay every move.**<br>
+Compare BFS, Dijkstra, and A* in C++17, then replay a solution or solve it yourself in the offline Canvas demo.
 
-## Benchmark snapshot
+![C++17 · Python · HTML5 Canvas · Zero-Dependency Core](docs/tech_badges.svg)
 
-23 maps, 69 runs, and a **3-second limit** per run.
+[Open the visualizer](demo/index.html) · [Full benchmark results](benchmarks/results.md)
 
-| Map | BFS | Dijkstra | A* | A* weighted cost |
-| --- | ---: | ---: | ---: | ---: |
-| big_6 | Timeout | Timeout | 1.85 s | 253 |
-| big_8 | 657 ms | 744 ms | 742 ms | 339 |
-| big_9 | 938 ms | 1.19 s | 914 ms | 216 |
-| big_12 | Timeout | Timeout | Timeout | — |
-| big_13 | Timeout | Timeout | 2.47 s | 87 |
-| big_15 | Timeout | Timeout | Timeout | — |
+## Benchmark suite
 
-On big_8, A* expanded **332,821** states and BFS expanded **544,217**. See the [full results](benchmarks/results.md) for all runs and peak memory. Search supports up to 12 boxes.
+**23 maps · 69 runs · 3-second limit per run**
 
-## Solver layout
+- **Sanity maps** in [maps/](maps/) cover a one-push baseline, multiple crates, push-heavy corridors, a corner deadlock, and a mismatched crate count.
+- **Warehouse cases** in [test_cases/](test_cases/) cover tight 8×10 corridors, crowded rooms with crates already on targets, and open 16×15 layouts that give the search many possible moves. The suite also includes a 25×14 stress map and a 100-crate corridor fixture above the solver’s 12-crate limit.
 
-- [BFS](src/bfs.cpp) uses a FIFO queue to minimize moves.
-- [Dijkstra](src/dijkstra.cpp) uses a min-heap to minimize weighted cost. Walks cost 1 and pushes cost 3.
-- [A*](src/astar.cpp) uses the same costs with admissible Manhattan box-to-target matching and a player-distance bound.
+![Runtime & States](benchmarks/benchmark_comparison.png)
 
-[Shared state helpers](src/state.cpp) handle 64-bit Zobrist hashing and 2×2 freeze detection. [Map parsing](src/map.cpp) marks static dead squares.
+![Memory & Reduction](benchmarks/memory_and_speedup.png)
+
+| Map | Grid & Crates | Challenge Type | BFS | Dijkstra | A* Time | A* States | Peak RAM (A* vs BFS) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [big_6](test_cases/big_6.in) | 9×8 · 8 crates | Chokepoints and crates already on targets | Timeout | Timeout | **1.85 s** | 605,631 | **160 vs 597 MB** |
+| [big_8](test_cases/big_8.in) | 10×8 · 6 crates | Tight pockets and adjacent crates | 657 ms | 744 ms | 742 ms | 332,821 | **81 vs 152 MB** |
+| [big_9](test_cases/big_9.in) | 8×10 · 5 crates | Partitioned corridors and clustered targets | 938 ms | 1.19 s | 914 ms | 434,336 | **93 vs 152 MB** |
+| [big_13](test_cases/big_13.in) | 16×15 · 5 crates | Open rooms with many detours | Timeout | Timeout | **2.47 s** | 742,864 | **326 vs 603 MB** |
+
+On big_8 and big_9, BFS expanded **1.64×** and **1.54×** as many states as A*, respectively. Peak RAM includes measurements from runs stopped at the time limit.
+
+## How it works
+
+~~~mermaid
+flowchart LR
+    map["Map parser"] --> state["Zobrist hash and<br/>2×2 deadlock filter"]
+    state --> search["BFS / Dijkstra / A*"]
+    search --> trace["JSON trace"]
+    trace --> demo["HTML5 Canvas"]
+~~~
+
+- [src/bfs.cpp](src/bfs.cpp) uses a FIFO queue to find the fewest moves.
+- [src/dijkstra.cpp](src/dijkstra.cpp) minimizes weighted cost with a min-heap. A walk costs 1 and a push costs 3.
+- [src/astar.cpp](src/astar.cpp) adds admissible Manhattan crate-to-target matching and a player-distance bound.
+- [src/state.cpp](src/state.cpp) updates 64-bit Zobrist hashes and detects frozen 2×2 blocks.
 
 ## Quick start
 
@@ -34,7 +51,3 @@ make
 ./sokoban --map test_cases/big_8.in --algo astar
 xdg-open demo/index.html
 ~~~
-
-[Open the offline demo](demo/index.html) for playback, manual play, and side-by-side stats.
-
-![Interactive Visualizer](docs/demo_preview.png)

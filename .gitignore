@@ -3,3 +3,9 @@
 build/
 __pycache__/
 .ipynb_checkpoints/
+
+# Local exports and scratch files
+/Project_*_export*
+/unknown
+/*.tmp
+/*~
