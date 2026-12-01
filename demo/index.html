@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sokoban · Solver Playground</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="demo_data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container brand">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <strong>Sokoban</strong>
+      <span class="brand-divider"></span>
+      <span class="brand-context">Pathfinding benchmark</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="workspace-heading">
+      <h1>Solver playground</h1>
+      <div class="options">
+        <label class="select-wrap">
+          <span>Map</span>
+          <select id="map-select" aria-label="Map"></select>
+        </label>
+        <label class="manual-toggle">
+          <input id="manual" type="checkbox" role="switch">
+          <span class="toggle-track" aria-hidden="true"></span>
+          <span>Manual play mode</span>
+        </label>
+      </div>
+    </div>
+
+    <p id="load-error" class="load-error" role="alert" hidden>Run <code>python3 demo/build_demo.py</code> to generate this demo’s level data.</p>
+
+    <div class="workspace" id="workspace" hidden>
+      <section class="panel board-panel" aria-labelledby="level-title">
+        <div class="panel-heading">
+          <div class="level-heading">
+            <span class="level-icon" aria-hidden="true"></span>
+            <h2 id="level-title"></h2>
+          </div>
+          <div class="board-meta"><span id="dimensions"></span><span id="boxes"></span></div>
+        </div>
+
+        <div class="board-stage" id="board-stage">
+          <div class="board-frame">
+            <canvas id="board" aria-label="Sokoban board" role="img"></canvas>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items" aria-label="Board legend">
+            <span><i class="legend-swatch player-swatch"></i>Player</span>
+            <span><i class="legend-swatch crate-swatch"></i>Crate</span>
+            <span><i class="legend-swatch target-swatch"></i>Target</span>
+            <span><i class="legend-swatch placed-swatch"></i>On target</span>
+          </div>
+          <span id="board-status" class="board-status" aria-live="polite"></span>
+        </div>
+
+        <div class="playback">
+          <div class="timeline-header">
+            <label for="timeline" id="timeline-label">Solution timeline</label>
+            <output id="progress" for="timeline"></output>
+          </div>
+          <input id="timeline" class="range timeline" type="range" min="0" max="0" value="0" step="1">
+          <div class="transport">
+            <div class="transport-buttons">
+              <button id="play" type="button" class="primary"><span class="icon icon-play" aria-hidden="true"></span><span id="play-label">Play</span></button>
+              <button id="back" type="button" class="icon-button" title="Step backward (Left Arrow)" aria-label="Step backward"><span class="icon icon-back" aria-hidden="true"></span></button>
+              <button id="next" type="button" class="icon-button" title="Step forward (Right Arrow)" aria-label="Step forward"><span class="icon icon-next" aria-hidden="true"></span></button>
+              <button id="reset" type="button" class="button-reset"><span class="icon icon-reset" aria-hidden="true">↺</span><span>Reset</span></button>
+            </div>
+            <label class="speed" for="speed">Speed <input id="speed" class="range" type="range" min="1" max="20" value="1" step="1"><output id="speed-value" for="speed">1×</output></label>
+            <div id="manual-pad" class="manual-pad" hidden aria-label="Move player">
+              <button type="button" data-move="L" aria-label="Move left">←</button>
+              <button type="button" data-move="U" aria-label="Move up">↑</button>
+              <button type="button" data-move="D" aria-label="Move down">↓</button>
+              <button type="button" data-move="R" aria-label="Move right">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel comparison" aria-labelledby="comparison-title">
+        <div class="comparison-heading">
+          <h2 id="comparison-title">Compare algorithms</h2>
+        </div>
+        <div class="algorithm-picker" id="algorithm-picker" role="group" aria-label="Playback algorithm">
+          <button type="button" data-algo="astar">A*</button>
+          <button type="button" data-algo="dijkstra">Dijkstra</button>
+          <button type="button" data-algo="bfs">BFS</button>
+        </div>
+        <div id="cards" class="cards"></div>
+        <div class="comparison-note">Cost uses 1 per walk and 3 per push. A* expands push transitions.</div>
+      </aside>
+    </div>
+
+    <div class="keyboard-help" id="keyboard-help">
+      <span id="play-keys"><kbd>Space</kbd> Play / pause</span>
+      <span id="step-keys"><kbd>←</kbd> <kbd>→</kbd> Step</span>
+      <span id="manual-keys" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys to move</span>
+    </div>
+  </main>
+</body>
+</html>

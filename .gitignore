@@ -1,0 +1,5 @@
+/sokoban
+*.o
+build/
+__pycache__/
+.ipynb_checkpoints/
