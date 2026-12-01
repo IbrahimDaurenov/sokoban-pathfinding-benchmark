@@ -9,9 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
-from run_benchmarks import (
-    ALGORITHMS, TIME_LIMIT, collect, positive_int, write_reports,
-)
+from run_benchmarks import ALGORITHMS, DEFAULT_JOBS, TIME_LIMIT, collect, positive_int, write_reports
 
 
 def write_data(maps, runs):
@@ -43,8 +41,8 @@ def write_data(maps, runs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jobs", type=positive_int, default=1,
-                        help="concurrent solver runs (default: one)")
+    parser.add_argument("--jobs", type=positive_int, default=DEFAULT_JOBS,
+                        help=f"concurrent solver runs (default: {DEFAULT_JOBS})")
     parser.add_argument("--benchmark", action="store_true",
                         help="also write benchmark reports from this run")
     args = parser.parse_args()

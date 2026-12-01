@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter
+from run_benchmarks import TIME_LIMIT
 
 
 HERE = Path(__file__).resolve().parent
@@ -95,7 +96,7 @@ def draw(input_csv, output):
         figure.text(0.079, 0.925, "Sokoban search benchmark", color=TEXT,
                     fontsize=29, fontweight="bold")
         figure.text(0.080, 0.881,
-                    f"{len(names)} test cases  /  3 algorithms  /  20-second limit",
+                    f"{len(names)} test cases  /  3 algorithms  /  {TIME_LIMIT}-second limit",
                     color=MUTED, fontsize=12)
         draw_metric(axes[0], rows, names, "Expanded States", "Expanded states (log scale)", 0.4)
         draw_metric(axes[1], rows, names, "Runtime (ms)", "Runtime (ms, log scale)", runtime_bottom)
@@ -110,7 +111,7 @@ def draw(input_csv, output):
                       bbox_to_anchor=(0.072, 0.852), labelcolor=TEXT, fontsize=10,
                       columnspacing=1.6, handlelength=1.25)
         figure.text(0.079, 0.061,
-                    "Timeouts have no expanded-state count. Independent corridors use exact planning.",
+                    "Timeouts have no expanded-state count. Search supports up to 12 boxes.",
                     color=MUTED, fontsize=10)
         figure.savefig(output, dpi=220, facecolor=figure.get_facecolor())
         plt.close(figure)

@@ -4,6 +4,8 @@
 #include <sstream>
 #include <utility>
 
+using namespace std;
+
 namespace sokoban {
 namespace {
 
@@ -15,12 +17,12 @@ void find_dead_squares(Map& map) {
         map.dead[target] = 0;
     }
 
-    const auto offsets = map.offsets();
-    for (std::size_t head = 0; head < queue.size(); ++head) {
+    const auto offsets = move_offsets(map);
+    for (size_t head = 0; head < queue.size(); ++head) {
         for (const int offset : offsets) {
             const int previous = queue[head] + offset;
-            if (!map.wall(previous) && map.dead[previous] &&
-                !map.wall(previous + offset)) {
+            if (!is_wall(map, previous) && map.dead[previous] &&
+                !is_wall(map, previous + offset)) {
                 map.dead[previous] = 0;
                 queue.push_back(previous);
             }
@@ -30,30 +32,30 @@ void find_dead_squares(Map& map) {
 
 }  // namespace
 
-std::optional<Map> parse_map(std::istream& input) {
+optional<Map> parse_map(istream& input) {
     Map map;
-    std::string line, extra;
-    if (!std::getline(input, line)) {
-        return std::nullopt;
+    string line, extra;
+    if (!getline(input, line)) {
+        return nullopt;
     }
-    std::istringstream header(line);
+    istringstream header(line);
     if (!(header >> map.cols >> map.rows) || (header >> extra) ||
         map.cols < 3 || map.rows < 3 ||
-        map.rows > std::numeric_limits<int>::max() / map.cols) {
-        return std::nullopt;
+        map.rows > numeric_limits<int>::max() / map.cols) {
+        return nullopt;
     }
 
     int players = 0;
     bool valid = true;
     for (int row = 0; row < map.rows; ++row) {
-        if (!std::getline(input, line)) {
-            return std::nullopt;
+        if (!getline(input, line)) {
+            return nullopt;
         }
         if (!line.empty() && line.back() == '\r') {
             line.pop_back();
         }
-        if (line.size() != static_cast<std::size_t>(map.cols)) {
-            return std::nullopt;
+        if (line.size() != static_cast<size_t>(map.cols)) {
+            return nullopt;
         }
         for (int col = 0; col < map.cols; ++col) {
             const char symbol = line[col];
@@ -92,7 +94,7 @@ std::optional<Map> parse_map(std::istream& input) {
             }
             map.tiles.push_back(tile);
         }
-        map.grid.push_back(std::move(line));
+        map.grid.push_back(move(line));
     }
 
     map.valid = valid && players == 1 && map.boxes.size() == map.targets.size() &&

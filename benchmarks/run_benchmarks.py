@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "benchmarks"
 SOLVER = ROOT / "sokoban"
 ALGORITHMS = ("bfs", "dijkstra", "astar")
-TIME_LIMIT = 20
+TIME_LIMIT = 3
+DEFAULT_JOBS = 4
 FIELDS = (
     "Map", "Boxes", "Algo", "Status", "Runtime (ms)", "Expanded States",
     "Moves", "Weighted Cost", "Peak Memory (KB)",
@@ -150,7 +151,7 @@ def table_rows(maps, runs):
 def write_reports(maps, runs, jobs=1):
     rows = list(table_rows(maps, runs))
     with (OUTPUT / "results.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(FIELDS)
         writer.writerows(rows)
 
@@ -160,13 +161,10 @@ def write_reports(maps, runs, jobs=1):
               f"concurrent worker{'s' if jobs != 1 else ''}. Completed runtimes are solver "
               "times and timeout runtimes are wall-clock durations. Peak memory is maximum "
               "resident set size from GNU time in KiB.\n", file=stream)
-        print("Weighted cost counts a walk as 1 and a push as 3 for every returned "
-              "route. BFS minimizes individual moves and Dijkstra minimizes weighted cost "
-              "over individual moves. A* minimizes weighted cost over push transitions "
-              "with shortest walks to the push stance. On larger maps A* can prove "
-              "optimality by searching backward from the goals. Expanded states include "
-              "the preliminary search passes. Independent corridors use exact planning and "
-              "expand zero search states. Blank measurements indicate unavailable results.\n",
+        print("Weighted cost counts a walk as 1 and a push as 3 for every returned route. "
+              "BFS minimizes moves. Dijkstra and A* minimize weighted cost. All three "
+              "expand individual player states, and A* also prunes 2×2 freezes. "
+              "Search supports up to 12 boxes. Blank measurements indicate unavailable results.\n",
               file=stream)
         print("| " + " | ".join(FIELDS) + " |", file=stream)
         print("| " + " | ".join(["---"] * len(FIELDS)) + " |", file=stream)
@@ -177,8 +175,8 @@ def write_reports(maps, runs, jobs=1):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jobs", type=positive_int, default=1,
-                        help="concurrent runs (default: one for isolated timing)")
+    parser.add_argument("--jobs", type=positive_int, default=DEFAULT_JOBS,
+                        help=f"concurrent runs (default: {DEFAULT_JOBS})")
     args = parser.parse_args()
     maps, runs = collect(args.jobs)
     write_reports(maps, runs, args.jobs)

@@ -1,43 +1,40 @@
 # Sokoban Solver & Pathfinding Benchmark
 
-A high-performance C++17 Sokoban state-space solver comparing **BFS**, **Dijkstra**, and **A\***. Replay solutions, compare search metrics, or solve a puzzle yourself in the interactive HTML5 Canvas visualizer.
-
-## Visual showcase
-
-![Interactive Visualizer](docs/demo_preview.png)
-
-Open [demo/index.html](demo/index.html) in a browser for animated playback, side-by-side algorithm stats, and manual play.
-
-## Benchmark comparison
+A procedural C++17 Sokoban solver comparing **BFS**, **Dijkstra**, and **A\***. Replay solutions or try a level in the offline HTML5 Canvas demo.
 
 ![Benchmark Comparison](benchmarks/benchmark_comparison.png)
 
-- **A* solved `big_13` in 144 ms.** BFS and Dijkstra both hit the 20-second limit.
-- **7.55× fewer expanded states on `big_8`.** A* expanded 72,045 states and BFS expanded 544,217.
-- **A* took about one-tenth of Dijkstra’s time on `big_6`.** Both reached a weighted cost of 253 in 207 ms and 2.11 s, respectively.
-- **13 of 14 valid test-suite maps solved by A*.** All three algorithms timed out on `big_11`.
+## Benchmark snapshot
 
-| Map | Board | BFS | Dijkstra | A* | A* cost |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `big_7` | 16×14 | Timeout | Timeout | 19.67 s | 785 |
-| `big_11` | 19×14 | Timeout | Timeout | Timeout | — |
-| `big_12` | 16×16 | Timeout | Timeout | 10.94 s | 217 |
-| `big_13` | 16×15 | Timeout | Timeout | 144 ms | 87 |
-| `big_15` | 25×14 | Timeout | Timeout | 2.73 s | 196 |
+23 maps, 69 runs, and a **3-second limit** per run.
 
-See the [full benchmark results](benchmarks/results.md) for all 69 runs, peak memory, and how expanded states are counted.
+| Map | BFS | Dijkstra | A* | A* weighted cost |
+| --- | ---: | ---: | ---: | ---: |
+| big_6 | Timeout | Timeout | 1.85 s | 253 |
+| big_8 | 657 ms | 744 ms | 742 ms | 339 |
+| big_9 | 938 ms | 1.19 s | 914 ms | 216 |
+| big_12 | Timeout | Timeout | Timeout | — |
+| big_13 | Timeout | Timeout | 2.47 s | 87 |
+| big_15 | Timeout | Timeout | Timeout | — |
 
-## Core engineering
+On big_8, A* expanded **332,821** states and BFS expanded **544,217**. See the [full results](benchmarks/results.md) for all runs and peak memory. Search supports up to 12 boxes.
 
-- 64-bit randomized XOR-shift Zobrist hashing with a flat visited table.
-- Static dead-square detection and dynamic 2×2 freeze-deadlock pruning.
-- Admissible bipartite matching strengthens Manhattan distances with reverse pushes and lower bounds on player walking.
-- Zero heap allocations in successor generation. Search storage grows between expansions.
+## Solver layout
+
+- [BFS](src/bfs.cpp) uses a FIFO queue to minimize moves.
+- [Dijkstra](src/dijkstra.cpp) uses a min-heap to minimize weighted cost. Walks cost 1 and pushes cost 3.
+- [A*](src/astar.cpp) uses the same costs with admissible Manhattan box-to-target matching and a player-distance bound.
+
+[Shared state helpers](src/state.cpp) handle 64-bit Zobrist hashing and 2×2 freeze detection. [Map parsing](src/map.cpp) marks static dead squares.
 
 ## Quick start
 
-```sh
+~~~sh
 make
-./sokoban --map test_cases/big_13.in --algo astar
+./sokoban --map test_cases/big_8.in --algo astar
 xdg-open demo/index.html
-```
+~~~
+
+[Open the offline demo](demo/index.html) for playback, manual play, and side-by-side stats.
+
+![Interactive Visualizer](docs/demo_preview.png)

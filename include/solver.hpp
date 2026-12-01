@@ -9,8 +9,8 @@
 
 namespace sokoban {
 
-enum class Algorithm { bfs, dijkstra, astar };
-enum class Status { solved, unsolvable, invalid, unsupported };
+enum Algorithm { bfs, dijkstra, astar };
+enum Status { solved, unsolvable, invalid, unsupported };
 
 struct Result {
     Status status = Status::unsolvable;
@@ -20,12 +20,14 @@ struct Result {
     std::size_t push_count = 0;
     std::size_t expanded_states = 0;
     std::int64_t elapsed_us = 0;
-
-    std::uint64_t weighted_cost() const { return move_count + 2ULL * push_count; }
 };
 
 std::string_view name(Algorithm algorithm);
 std::string_view name(Status status);
+std::uint64_t weighted_cost(std::size_t moves, std::size_t pushes);
 Result solve(const Map& map, Algorithm algorithm);
+Result solve_bfs(const Map& map);
+Result solve_dijkstra(const Map& map);
+Result solve_astar(const Map& map);
 
 }  // namespace sokoban
