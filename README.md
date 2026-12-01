@@ -7,7 +7,7 @@ Compare BFS, Dijkstra, and A* in C++17, then replay a solution or solve it yours
 
 ![C++17 · Python · HTML5 Canvas · Zero-Dependency Core](docs/tech_badges.svg)
 
-[Open the visualizer](demo/index.html) · [Full benchmark results](benchmarks/results.md)
+[Open the visualizer](https://ibrahimdaurenov.github.io/sokoban-pathfinding-benchmark/demo/) · [Full benchmark results](benchmarks/results.md)
 
 ## Benchmark suite
 
